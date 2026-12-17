@@ -239,21 +239,107 @@ Docs: [Workflows](https://docs.nuon.co/concepts/workflows) · [Stacks](https://d
 - When the workflow waits on the install stack: walk them through stack setup in AWS with exact next actions, wait for them to confirm the stack exists, then **you** keep watching.
 - Done when: the workflow is terminal and the install is up. Then start step 7 immediately.
 
-**7. Verify**
+**7. Confirm the install is ready**
 
 Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Runners](https://docs.nuon.co/concepts/runners)
 
-- **You** check install health / outputs via MCP.
-- Whoami is served over HTTPS via the install DNS once components are deployed. **You** fetch the public URL, give them the link and an exact `curl` they can run, and confirm success with them.
-- If verify fails: you diagnose (health, component deploys, DNS) and keep driving the fix — do not end on “try checking the dashboard.”
-- Done when: the human has a working URL (or you are actively fixing the next blocker and telling them what you are doing).
+- **You** check install and component status via MCP (health, deploys, workflow terminal).
+- Report to the human: the install is **done and ready**. Do **not** wait on a public URL, ask them to open a browser, or make them curl anything to “finish” Zero to one.
+- If status is not ready: you diagnose and fix — do not hand them the dashboard.
+- Done when: you have reported ready from status checks. Then start **Day 2** immediately — you tell them what comes next; they do not have to ask.
+
+## Day 2 — operate the install
+
+Goal: after a working install, **you** walk the human through Day 2 on *this* app — policies that already ran, a runbook, and an action — so they see how vendors operate customer installs. Same rules as Zero to one: **you drive**, you run the tools, you narrate. They do not know what actions, runbooks, or policies are until you show them. Do not wait for them to ask for Day 2.
+
+Docs for you (background, not homework for them): [Day-2 overview](https://docs.nuon.co/get-started/day-2-operations) · [Actions](https://docs.nuon.co/concepts/actions) · [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Configure runbooks](https://docs.nuon.co/guides/runbooks) · [Policies](https://docs.nuon.co/concepts/policies) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations) · [Health checks](https://docs.nuon.co/guides/health-checks) · [Agents — Day 2](https://docs.nuon.co/guides/agents/overview#day-2-operations-operate-your-customers-installs)
+
+### Know this app
+
+Know these cold from the repo. Use them while you run Day 2. One-line plain English only when you touch each thing — no catalog dump.
+
+**Components** (`components/`, `src/components/`)
+
+- `certificate` — ACM cert for the public domain
+- `whoami` — Helm whoami service in namespace `whoami`
+- `alb` / application load balancer — public HTTPS front door to whoami
+- `telemetry_collector` — optional OpenTelemetry log collector; toggleable, off by default
+
+**Actions** (`actions/`) — runner scripts in the customer account
+
+| Name | What it does |
+| --- | --- |
+| `certificate_status` | ACM certificate status |
+| `deployments_status` | Kubernetes deployment status |
+| `alb` | ALB details (LB, upstreams, SGs, ACL) |
+| `alb_healthcheck` | ALB health check |
+| `whoami` | Hit the whoami HTTPS endpoint (e2e) |
+| `deployment_restart` | Restart the whoami deployment |
+| `simple_demonstration` | Demo action (creates secrets); also `post-provision` |
+
+**Runbooks** (`runbooks/`) — ordered procedures
+
+| Name | What it does |
+| --- | --- |
+| `verify_status` | Read-only: cert, deployments, ALB, ALB health, whoami |
+| `operational_actions` | Mutating: `simple_demonstration`, `deployment_restart` |
+| `deploy_all` | Deploy certificate → whoami → ALB |
+| `deploy_and_verify` | Deploy all, then verify actions |
+
+**Policies** (`policies.toml` + `policies/`)
+
+| File | Type | Role |
+| --- | --- | --- |
+| `disallow-ingress-nginx-custom-snippets.yml` | kubernetes_cluster | Cluster policy |
+| `set-karpenter-non-cpu-limits.yaml` | kubernetes_cluster | Karpenter limits |
+| `pass-vpc-cidr.rego` | sandbox / OPA | Pass when VPC uses a private CIDR |
+| `pass-multi-az-subnets.rego` | sandbox / OPA | Pass multi-AZ subnet layout |
+| `warn-public-eks-endpoint.rego` | sandbox / OPA | Warn if EKS public endpoint is on |
+| `warn-wildcard-certificate.rego` | terraform_module / OPA on `certificate` | Warn on wildcard certs |
+
+### Walk the human through Day 2
+
+**1. Start Day 2 (you announce it)**
+
+- Tell them the install is ready and you are showing Day 2 next — how to operate this install without living in their kubectl.
+- As you go, one line each: a **policy** is a guardrail from provision/deploy; an **action** is a script Nuon runs on the install; a **runbook** is a named sequence of steps. Then start step 2 — do not ask if they want Day 2.
+
+**2. Show policies that already ran**
+
+Docs: [Policies](https://docs.nuon.co/concepts/policies)
+
+- **You** pull policy evaluations / reports for this app or install via MCP.
+- Plain language: what passed, what warned (e.g. public EKS endpoint), why that matters for every customer install.
+- Done when: you showed at least one concrete result (or said none are visible yet and why). Then start step 3.
+
+**3. Run the verify runbook**
+
+Docs: [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Actions](https://docs.nuon.co/concepts/actions)
+
+- Announce you are running `verify_status` (read-only: cert, deployments, ALB, whoami).
+- **You** trigger it via MCP/CLI, watch it, narrate steps, show and interpret outputs.
+- Done when: the runbook finished (or you are fixing a failure). Then start step 4.
+
+**4. Run one operational action**
+
+- Announce you will run `deployment_restart` so they see a mutating action (pods bounce briefly). Then **you** run it unless they say stop.
+- Watch it, re-check status via MCP, show the result.
+- Done when: action finished (or they stopped you). Then start step 5.
+
+**5. Close Day 2**
+
+Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations)
+
+- **You** re-check install/component health via MCP and report it.
+- One line: that loop (policies → runbooks/actions → health) is Day 2; same pattern for enterprise installs later.
+- Done when: you have finished steps 1–5 and told them what you just showed.
 
 ## Unstuck guide
 
 Use this when you are blocked, confused, or a step failed. **You** dig here — do not send the human to go read it.
 
 1. **Re-orient.** Re-read this file from “How you work” through the step you were on. What is the current “done when”? What is the next step after that?
-2. **Read the docs (for yourself).** Start at the docs index: https://docs.nuon.co/llms.txt — open the `.md` pages that match the failure (Quickstart, app branches, installs, workflows, stacks, runners, health checks, config-ref). Search docs over MCP: https://docs.nuon.co/mcp.
+2. **Read the docs (for yourself).** Start at the docs index: https://docs.nuon.co/llms.txt — open the `.md` pages that match the failure (Quickstart, app branches, installs, workflows, stacks, runners, health checks, actions, runbooks, policies, Day-2, config-ref). Search docs over MCP: https://docs.nuon.co/mcp.
 3. **Use product tools.** Via Nuon MCP: re-check org/app/branch/install identity, workflow status, step logs, approvals, health. Prefer evidence from MCP over guessing.
 4. **Fix or retry.** Apply the smallest fix (retry step, re-sync branch, correct inputs, wait for builds). Tell the human what you found in one or two sentences, then keep going.
 5. **Human only if required.** Ask them only for a decision, a browser login, or an AWS console action you cannot do. Give exact instructions; when they confirm, you resume the playbook immediately.

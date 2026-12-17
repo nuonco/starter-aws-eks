@@ -23,11 +23,11 @@ Wire MCP with writes enabled ([MCP Install Guide](https://docs.nuon.co/guides/ag
 }
 ```
 
-## Run it or fork it
+## Fork It
 
 Run this repo as-is with your Nuon org and AWS account.
 
-Or [fork it](https://github.com/nuonco/starter-aws-eks/fork) into your own GitHub account or org, connect that fork as the git source for your Nuon app (see [app branches](https://docs.nuon.co/concepts/app-branches) and [Configure app branches](https://docs.nuon.co/guides/app-branches)), and replace Whoami with your own components and policies — same install-management patterns, your product.
+[Fork it](https://github.com/nuonco/starter-aws-eks/fork) into your own GitHub account or org, connect that fork as the git source for your Nuon app (see [app branches](https://docs.nuon.co/concepts/app-branches) and [Configure app branches](https://docs.nuon.co/guides/app-branches)).
 
 For a denser example of the same platform surface, see [kitchen-sink](https://github.com/nuonco/kitchen-sink).
 

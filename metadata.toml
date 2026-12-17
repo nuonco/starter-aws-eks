@@ -1,6 +1,6 @@
 version = "v2"
 
-display_name = "EKS Simple"
+display_name = "Starter AWS EKS"
 description  = "A simple Whoami HTTP service on AWS EKS"
 readme       = "./control-plane.md"
 

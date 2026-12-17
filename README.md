@@ -25,11 +25,9 @@ Wire MCP with writes enabled ([MCP Install Guide](https://docs.nuon.co/guides/ag
 
 ## Fork It
 
-Run this repo as-is with your Nuon org and AWS account.
+[Fork it](https://github.com/nuonco/starter-aws-eks/fork) into your own GitHub account or org, open the fork in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup), and follow [`AGENTS.md`](./AGENTS.md) to set it up.
 
-[Fork it](https://github.com/nuonco/starter-aws-eks/fork) into your own GitHub account or org, connect that fork as the git source for your Nuon app (see [app branches](https://docs.nuon.co/concepts/app-branches) and [Configure app branches](https://docs.nuon.co/guides/app-branches)).
-
-For a denser example of the same platform surface, see [kitchen-sink](https://github.com/nuonco/kitchen-sink).
+For more examples, see our [kitchen-sink](https://github.com/nuonco/kitchen-sink).
 
 ## What this template is
 

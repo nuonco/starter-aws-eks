@@ -37,16 +37,16 @@ This repo is a small **app template**: Whoami on Amazon EKS, with ACM, an ALB, a
 A component represents a part of your App — use them to connect your existing container images, Helm charts, Kubernetes manifests, and Terraform code to your app template.
 
 **[Actions](https://docs.nuon.co/concepts/actions)** · [`actions/`](./actions/)  
-Actions are reusable workflows that run on your installs so you can automate operational tasks — migrations, maintenance scripts, diagnostics, and custom checks — without SSH or kubectl into the customer account.
+Actions are reusable workflows that run on your installs so you can automate operational tasks — migrations, maintenance scripts, diagnostics, and custom checks.
 
 **[Runbooks](https://docs.nuon.co/concepts/runbooks)** · [`runbooks/`](./runbooks/)  
-A runbook turns a multi-step procedure, such as a version upgrade or a database migration, into one file you run the same way on every install — each step deploys or tears down a component, runs an action, or reprovisions the sandbox, in order, as a workflow.
+A runbook turns a multi-step procedure, such as a version upgrade or a database migration, into one file you run the same way on every install.
 
 **[Policies](https://docs.nuon.co/concepts/policies)** · [`policies.toml`](./policies.toml), [`policies/`](./policies/)  
-Policies enforce compliance, security, and operational standards across deployments — they validate infrastructure during builds and deploys, blocking or warning on violations so you are not relying on review discipline per install.
+Policies enforce compliance, security, and operational standards across deployments — they validate infrastructure during builds and deploys, blocking or warning on violations.
 
 **[Install configs](https://docs.nuon.co/guides/install-configs#install-configs)** · [`installs/`](./installs/)  
-When you ship your app template to customers, you create one install per customer — install configs are how you define and sync those installs (labels, region, inputs, and more), including at scale from a schema.
+When you ship your app template to customers, you create one install per customer — install configs are how you define and sync those installs (labels, region, inputs, and more).
 
 **[App branches](https://docs.nuon.co/concepts/app-branches)** · [`branch.toml`](./branch.toml)  
-An app branch connects one git branch to your app template so a push rolls changes across your fleet through ordered install groups, with a plan and approval gate for each group — the git event is the trigger, and the rollout is one reviewable workflow.
+An app branch connects one git branch to your app template so a push rolls changes across your fleet through ordered install groups, with a plan and approval gate for each group.

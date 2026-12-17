@@ -10,9 +10,11 @@ More: [docs.nuon.co](https://docs.nuon.co) · [Introduction](https://docs.nuon.c
 
 ## Get started
 
-**This repo is set up to run agent-first.** If you choose that path, open it in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup) and follow [`AGENTS.md`](./AGENTS.md) — from first install through install management.
+**This repo is set up to run agent-first.** If you choose that path, open it in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup) and follow [`AGENTS.md`](./AGENTS.md) — from sign up to first install.
 
-Sign up for the [free trial](https://app.nuon.co/) (that gives you a Nuon org). Bring your own AWS account to install into. Then install the CLI and sign in:
+You can also sign up manually at the [free trial](https://app.nuon.co/) (that gives you a Nuon org) and follow the [Quickstart](https://docs.nuon.co/get-started/quickstart).
+
+Install the CLI and sign in:
 
 ```sh
 brew install nuonco/tap/nuon
@@ -31,8 +33,6 @@ Wire MCP with writes enabled ([MCP Install Guide](https://docs.nuon.co/guides/ag
   }
 }
 ```
-
-Going CLI and dashboard only? Use the [Quickstart](https://docs.nuon.co/get-started/quickstart).
 
 ## Run it or fork it
 

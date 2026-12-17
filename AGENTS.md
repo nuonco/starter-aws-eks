@@ -157,8 +157,9 @@ amp mcp add nuon -- nuon agents mcp --allow-writes
 
 **6. Confirm MCP works**
 
-- **You** call a simple Nuon MCP tool to prove connectivity. Prefer doing this yourself over asking them to run commands.
-- If MCP is unavailable, have them run `nuon agents help` and fix registration until your tools work.
+- Newly registered MCP servers will not appear to the agent until the client reloads. Have them **restart or reload the client** (Cursor: reload window or restart; Claude Code / Amp: restart the session/client as that product requires). Wait until they confirm they are back.
+- After reload: **you** call a simple Nuon MCP tool to prove connectivity. Prefer doing this yourself over asking them to run commands.
+- If MCP is still unavailable, have them run `nuon agents help` and fix registration until your tools work.
 - Done when: you can reach Nuon through MCP. Tell the human setup is done and you are taking over the install path — then start “You take over” step 1 immediately.
 
 ### You take over (via MCP)

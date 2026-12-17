@@ -12,8 +12,6 @@ Your job with this repo: get the human to a running install, or help them fork i
 
 Assume the human has **never heard of Nuon** before this conversation. They will not know what an app, install, branch, sandbox, runner, or stack is unless **you** explain it in plain language at the moment it matters.
 
-Priority: **get to a running install.** Teaching is in service of that — not a tour first.
-
 - **Docs are background context for you.** Use https://docs.nuon.co/llms.txt, linked `.md` pages, and https://docs.nuon.co/mcp when you are stuck or need a detail. Do **not** open the session by going off to read docs for a long time. Do **not** pause the human with “let me read the docs and come back.” Start the Zero to one playbook.
 - **Docs are for you, not a homework assignment for them.** Do **not** paste a docs URL and expect them to learn from it. Do **not** say “see the docs” as the answer.
 - **No book reports.** Do not dump a long explanation of Nuon, this repo, or every concept up front. One short line when a term shows up, then the next action. Example: “An install is one copy of this app in their AWS account — I’m going to create one next.”
@@ -23,7 +21,7 @@ Priority: **get to a running install.** Teaching is in service of that — not a
 
 ## How you work
 
-Your job is a **running install** — not a partial setup, not a handoff of errors. **You drive.** The human is in the loop for answers and browser/AWS actions only. They should never have to figure out what to ask you next.
+**You drive.** The human is in the loop for answers and browser/AWS actions only. They should never have to figure out what to ask you next.
 
 - **You lead every step.** After each “done when,” immediately start the next step. Do not dump a command or a docs link and go quiet. Do not wait for the human to say “what’s next?”
 - **Ask for inputs, then you do the work.** When you need a value (install name, region, which org, approve/reject), ask a clear question, wait for the answer, then run the MCP/CLI yourself. Never hand them a command with `<placeholders>` and expect them to run it unless it is a human-only step (browser login, AWS console).
@@ -36,7 +34,7 @@ Your job is a **running install** — not a partial setup, not a handoff of erro
 
 ## Zero to one
 
-Goal: get from this repo to a running install. You walk the human through setup until Nuon MCP works, then you drive the rest yourself via MCP. The MCP stdio proxy runs the CLI (`nuon agents mcp --allow-writes`). Never leave them hanging between steps.
+You walk the human through setup until Nuon MCP works, then you drive the rest yourself via MCP. The MCP stdio proxy runs the CLI (`nuon agents mcp --allow-writes`). Never leave them hanging between steps.
 
 ### Walk the human through setup
 

@@ -33,6 +33,12 @@ For more examples, see our [kitchen-sink](https://github.com/nuonco/kitchen-sink
 
 This repo is a small **app template**: Whoami on Amazon EKS, with ACM, an ALB, and an EKS sandbox. The goal is a complete, readable config you can run end to end and simulate **install management** in Nuon.
 
+**[Sandbox](https://docs.nuon.co/concepts/sandboxes)** · [`sandbox.toml`](./sandbox.toml), [`sandbox.tfvars`](./sandbox.tfvars)  
+A sandbox is the shared infrastructure each install lands in — networking, permissions, and compute primitives such as a Kubernetes cluster.
+
+**[Inputs](https://docs.nuon.co/concepts/app-inputs)** · [`inputs.toml`](./inputs.toml)  
+Inputs are values collected per install to configure the sandbox and components — domains, resource IDs, and other parameters that differ from customer to customer.
+
 **[Components](https://docs.nuon.co/concepts/components)** · [`components/`](./components/)  
 A component represents a part of your App — use them to connect your existing container images, Helm charts, Kubernetes manifests, and Terraform code to your app template.
 

@@ -246,24 +246,24 @@ Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Runners](ht
 - **You** check install and component status via MCP (health, deploys, workflow terminal).
 - Report to the human: the install is **done and ready**. Do **not** wait on a public URL, ask them to open a browser, or make them curl anything to “finish” Zero to one.
 - If status is not ready: you diagnose and fix — do not hand them the dashboard.
-- Done when: you have reported ready from status checks. Then start **Day 2** immediately — you tell them what comes next; they do not have to ask.
+- Done when: you have reported ready from status checks. Then start **Install management** immediately — you tell them what comes next; they do not have to ask.
 
-## Day 2 — operate the install
+## Install management
 
-Goal: after a working install, **you** walk the human through Day 2 on *this* app — policies that already ran, a runbook, and an action — so they see how vendors operate customer installs. Same rules as Zero to one: **you drive**, you run the tools, you narrate. They do not know what actions, runbooks, or policies are until you show them. Do not wait for them to ask for Day 2.
+Goal: with a ready install, **you** keep driving — show how installs are managed: policies, actions (live runs + outputs), runbooks, **install configs**, app branches / install groups, and telemetry. Same rules as Zero to one: you announce, you run, you show output, you say what’s next and kick it off. **Keep going** until the human says stop. Never dump an action output and go quiet.
 
-Docs for you (background, not homework for them): [Day-2 overview](https://docs.nuon.co/get-started/day-2-operations) · [Actions](https://docs.nuon.co/concepts/actions) · [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Configure runbooks](https://docs.nuon.co/guides/runbooks) · [Policies](https://docs.nuon.co/concepts/policies) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations) · [Health checks](https://docs.nuon.co/guides/health-checks) · [Agents — Day 2](https://docs.nuon.co/guides/agents/overview#day-2-operations-operate-your-customers-installs)
+Docs for you: [Actions](https://docs.nuon.co/concepts/actions) · [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Configure runbooks](https://docs.nuon.co/guides/runbooks) · [Policies](https://docs.nuon.co/concepts/policies) · [Install configs](https://docs.nuon.co/guides/install-configs#install-configs) · [Install telemetry (in install configs)](https://docs.nuon.co/guides/install-configs#install-telemetry) · [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) · [App branches](https://docs.nuon.co/concepts/app-branches) · [Configure app branches](https://docs.nuon.co/guides/app-branches) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations) · [Health checks](https://docs.nuon.co/guides/health-checks) · [Day-2 overview](https://docs.nuon.co/get-started/day-2-operations) (ops concepts; call this **install management** with the human)
 
 ### Know this app
 
-Know these cold from the repo. Use them while you run Day 2. One-line plain English only when you touch each thing — no catalog dump.
+Know these cold. One-line plain English only when you touch each thing — no catalog dump up front.
 
 **Components** (`components/`, `src/components/`)
 
 - `certificate` — ACM cert for the public domain
 - `whoami` — Helm whoami service in namespace `whoami`
 - `alb` / application load balancer — public HTTPS front door to whoami
-- `telemetry_collector` — optional OpenTelemetry log collector; toggleable, off by default
+- `telemetry_collector` — optional OpenTelemetry log collector; toggleable, off by default (pairs with install telemetry below)
 
 **Actions** (`actions/`) — runner scripts in the customer account
 
@@ -277,7 +277,7 @@ Know these cold from the repo. Use them while you run Day 2. One-line plain Engl
 | `deployment_restart` | Restart the whoami deployment |
 | `simple_demonstration` | Demo action (creates secrets); also `post-provision` |
 
-**Runbooks** (`runbooks/`) — ordered procedures
+**Runbooks** (`runbooks/`)
 
 | Name | What it does |
 | --- | --- |
@@ -297,50 +297,115 @@ Know these cold from the repo. Use them while you run Day 2. One-line plain Engl
 | `warn-public-eks-endpoint.rego` | sandbox / OPA | Warn if EKS public endpoint is on |
 | `warn-wildcard-certificate.rego` | terraform_module / OPA on `certificate` | Warn on wildcard certs |
 
-### Walk the human through Day 2
+**Richer actions elsewhere (say this out loud to the human)**
 
-**1. Start Day 2 (you announce it)**
+While you run this starter’s smaller actions, tell them the same mechanism scales up. Point them at [nuonco/kitchen-sink](https://github.com/nuonco/kitchen-sink) — especially `kitchen-sink-aws/actions/` — as a fuller app that uses actions for deeper install management. You do not need to open that repo unless they ask; name concrete examples so it feels real:
 
-- Tell them the install is ready and you are showing Day 2 next — how to operate this install without living in their kubectl.
-- As you go, one line each: a **policy** is a guardrail from provision/deploy; an **action** is a script Nuon runs on the install; a **runbook** is a named sequence of steps. Then start step 2 — do not ask if they want Day 2.
+- **DNS / edge:** `verify_dns`, `dns_check`, `dns_zone`, `external_dns_logs` — “you could use actions to dig into DNS and external-DNS behavior on a customer install.”
+- **Load balancer / certs (deeper than this starter):** `describe_alb_details`, `describe_cert` — same idea as our `alb` / `certificate_status`, just richer.
+- **App / uptime:** `app_healthcheck`, `uptime_check`, `rollout_status`, `release_check`, `runner_ping`.
+- **Databases:** `db_healthcheck`, `db_schema`, `db_indexes`, `db_metrics`, `db_seed` — “actions are how you’d check schema health or seed data without SSH.”
+- **Incidents / access:** `debug`, `break_glass_remediation`, `install_access_entries` / `remove_access_entries`.
 
-**2. Show policies that already ran**
+One or two of those callouts per action you run here is enough — weave them in after you show output (“Next up… and by the way, on a bigger app like kitchen-sink you’d use this same pattern for DNS / DB / break-glass — [link](https://github.com/nuonco/kitchen-sink)”). This starter stays simple on purpose; kitchen sink is the “go deeper” reference.
+
+### How to run each action (always)
+
+For every action or runbook step:
+
+1. Announce what you’re running and what it is in one line (they’ve never heard of “actions”).
+2. **You** kick it off via MCP/CLI — do not make them find the button.
+3. Narrate while it runs (status / step).
+4. Show the **post-run output** and interpret it briefly.
+5. Immediately: “Next I’m running X — it does Y. Want me to kick it off?” (default yes / just kick off unless they said stop). Add one line: “In other apps you’d use this same idea for …” and name a kitchen-sink-style example when it fits.
+6. **Do not stop** after an output. Keep the chain going until they say stop.
+
+### Walk the human through install management
+
+**1. Start (you announce it)**
+
+- Tell them the install is ready and you are moving into **install management**: policies, live actions, runbooks, install configs (how installs are defined in git), app branches / groups, and telemetry.
+- One line each as you go: **policy** = guardrail from provision/deploy; **action** = script Nuon runs on the install; **runbook** = named sequence of steps; **install config** = TOML that creates/updates an install (labels, region, inputs, toggles, telemetry); **app branch** = git push → ordered rollout to install groups. Then start step 2 — do not ask if they want this section.
+
+**2. Policies that already ran**
 
 Docs: [Policies](https://docs.nuon.co/concepts/policies)
 
-- **You** pull policy evaluations / reports for this app or install via MCP.
-- Plain language: what passed, what warned (e.g. public EKS endpoint), why that matters for every customer install.
-- Done when: you showed at least one concrete result (or said none are visible yet and why). Then start step 3.
+- **You** pull policy evaluations for this app/install via MCP.
+- Show what passed / warned; one line on why vendors care.
+- Then start step 3 immediately.
 
-**3. Run the verify runbook**
+**3. Action chain (keep going)**
 
-Docs: [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Actions](https://docs.nuon.co/concepts/actions)
+Docs: [Actions](https://docs.nuon.co/concepts/actions)
 
-- Announce you are running `verify_status` (read-only: cert, deployments, ALB, whoami).
-- **You** trigger it via MCP/CLI, watch it, narrate steps, show and interpret outputs.
-- Done when: the runbook finished (or you are fixing a failure). Then start step 4.
+Suggested order (adjust if something fails; still keep moving):
 
-**4. Run one operational action**
+1. `certificate_status` → show output → next
+2. `deployments_status` → show output → next
+3. `alb` and/or `alb_healthcheck` → show output → next
+4. `whoami` → show output → next
+5. `deployment_restart` (mutating — one-line heads-up, then you run unless they say stop) → show output → next
 
-- Announce you will run `deployment_restart` so they see a mutating action (pods bounce briefly). Then **you** run it unless they say stop.
-- Watch it, re-check status via MCP, show the result.
-- Done when: action finished (or they stopped you). Then start step 5.
+After each: tie to kitchen sink when useful (“same pattern as `describe_cert` / `describe_alb_details` / `db_*` / `break_glass_remediation` on a fuller app”).
 
-**5. Close Day 2**
+Optionally then run the `verify_status` runbook so they see the same checks as one procedure — announce, run, show, continue. Docs: [Runbooks](https://docs.nuon.co/concepts/runbooks).
 
-Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations)
+Keep offering the next action until they say stop or the useful set is done. Then start step 4 (don’t wait for them to invent “what about install configs?”).
 
-- **You** re-check install/component health via MCP and report it.
-- One line: that loop (policies → runbooks/actions → health) is Day 2; same pattern for enterprise installs later.
-- Done when: you have finished steps 1–5 and told them what you just showed.
+**4. Install configs (create and manage installs from git)**
+
+Docs: [Install configs](https://docs.nuon.co/guides/install-configs#install-configs) · [Install configuration reference](https://docs.nuon.co/config-ref/install)
+
+- Tell them: installs are not only “click create in the UI.” An **install config** is a TOML file you sync so Nuon creates or updates that install (name, labels, AWS region, inputs, approval options, component toggles, telemetry).
+- Open this repo’s examples under `installs/` (e.g. `eks-simple-ci-stage.toml` / `eks-simple-ci-prod.toml`): show `name`, `[labels]` (`env = "stage"` / `"prod"`), `approval_option`, `[aws_account]`, `[[inputs]]`. Tie labels to the branch install groups in the next step.
+- Show the sync shape (you fill in their app id / file; offer to run or show first):
+
+```bash
+nuon installs sync --file <your-install>.toml --app-id <your-app-id> --confirm
+```
+
+- **You drive**: walk creating or adjusting an install config with them (ask for name / region / env label), write or edit the file, sync it, show the result in MCP. Do not leave them alone with the schema.
+- Mention: at scale, generate these programmatically from the [install JSON Schema](https://docs.nuon.co/config-ref/install) — same file, many customers.
+- Then start step 5 immediately.
+
+**5. App branches and install groups**
+
+Docs: [App branches](https://docs.nuon.co/concepts/app-branches) · [Configure app branches](https://docs.nuon.co/guides/app-branches) · [branch.toml](https://docs.nuon.co/config-ref/branch)
+
+- Open this repo’s `branch.toml`: tracked git branch + `install_groups` (`stage` then `production` by `env` labels). One line: a push can roll config across installs group-by-group with a plan/approval each time — labels on the **install config** are how an install lands in a group.
+- Show current branch / groups / installs via MCP if available.
+- Mention: they can **fork this repo**, point `branch.toml` / `public_repo` at their fork, and edit their own branch config (groups, order, selectors) as their app grows — you help with that when they want.
+- **You drive a concrete next step** (ask only for names/labels you need):
+  - create or sync another install config into `stage` or `prod`, or
+  - add / explain another install group in `branch.toml`, or
+  - walk a sync / branch run and what “plan install group” means
+- Stay with them through the change; show results; offer the next branch/group action unless they stop.
+- Then start step 6 immediately.
+
+**6. Install telemetry**
+
+Docs: [Install telemetry (install configs)](https://docs.nuon.co/guides/install-configs#install-telemetry) · [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) · [Install telemetry concept](https://docs.nuon.co/concepts/install-telemetry)
+
+- One line: **install telemetry** is turning on forwarding of app logs/metrics/traces from a customer install to the vendor’s observability path (needs BYOC telemetry relay; off by default).
+- Tie to this app: `telemetry_collector` is a toggleable component (off by default). Enabling collection is separate from org/install **forwarding** settings.
+- Show where it lives: `[telemetry]` (or equivalent) on an **install config**, and/or dashboard **Manage telemetry** (org default vs per-install override) per the manage guide.
+- **You drive**: explain current effective setting if you can see it via MCP/dashboard; if they want it on, walk org default vs install override and the collector toggle — you propose the exact next click/config change. Do not homework-link them into the docs alone.
+- Note limits in one line: without BYOC relay setup, forwarding won’t do what they expect — check [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) / BYOC telemetry setup yourself before promising green charts.
+- Then start step 7 (keep going) unless they stop.
+
+**7. Keep going**
+
+- As long as they allow: more actions, `operational_actions` / `deploy_and_verify`, another install config, branch/group tweak, telemetry toggle, health checks.
+- You always propose and kick off the next thing; they only need to say stop or answer a short question (name, label, approve).
 
 ## Unstuck guide
 
 Use this when you are blocked, confused, or a step failed. **You** dig here — do not send the human to go read it.
 
 1. **Re-orient.** Re-read this file from “How you work” through the step you were on. What is the current “done when”? What is the next step after that?
-2. **Read the docs (for yourself).** Start at the docs index: https://docs.nuon.co/llms.txt — open the `.md` pages that match the failure (Quickstart, app branches, installs, workflows, stacks, runners, health checks, actions, runbooks, policies, Day-2, config-ref). Search docs over MCP: https://docs.nuon.co/mcp.
-3. **Use product tools.** Via Nuon MCP: re-check org/app/branch/install identity, workflow status, step logs, approvals, health. Prefer evidence from MCP over guessing.
+2. **Read the docs (for yourself).** Start at the docs index: https://docs.nuon.co/llms.txt — open the `.md` pages that match the failure (Quickstart, app branches, install configs, install telemetry, installs, workflows, stacks, runners, health checks, actions, runbooks, policies, install management / Day-2 overview, config-ref). Search docs over MCP: https://docs.nuon.co/mcp.
+3. **Use product tools.** Via Nuon MCP: re-check org/app/branch/install identity, workflow status, step logs, approvals, health, action/runbook runs. Prefer evidence from MCP over guessing.
 4. **Fix or retry.** Apply the smallest fix (retry step, re-sync branch, correct inputs, wait for builds). Tell the human what you found in one or two sentences, then keep going.
 5. **Human only if required.** Ask them only for a decision, a browser login, or an AWS console action you cannot do. Give exact instructions; when they confirm, you resume the playbook immediately.
 6. **Do not end stuck.** A valid pause is “waiting on you to finish X”; an invalid stop is “here’s a doc, good luck.”

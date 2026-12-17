@@ -6,14 +6,6 @@ Nuon is a deployment platform for software companies that need to run their prod
 
 You package your existing Terraform modules, Helm charts, Kubernetes manifests, and container images as an app template. Nuon installs that template into each customer's AWS, Azure, or GCP account and keeps every install updated from one control plane.
 
-Start with the [docs](https://docs.nuon.co) or the [Introduction](https://docs.nuon.co/get-started/introduction). For the why behind BYOC:
-
-**[What is Bring Your Own Cloud?](https://nuon.co/blog/what-is-bring-your-own-cloud/)**  
-The deployment model in plain terms — SaaS feel, customer cloud.
-
-**[EU Data Residency and Sovereignty: Where BYOC Fits](https://nuon.co/blog/eu-data-residency-sovereignty-byoc/)**  
-How BYOC maps to residency, sovereignty, and control requirements.
-
 ## Get started
 
 **This repo is set up to run agent-first.** If you choose that path, open it in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup) and follow [`AGENTS.md`](./AGENTS.md) — from sign up to first install.

@@ -10,18 +10,7 @@ You package your existing Terraform modules, Helm charts, Kubernetes manifests, 
 
 **This repo is set up to run agent-first.** If you choose that path, open it in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup) and follow [`AGENTS.md`](./AGENTS.md) — from sign up to first install.
 
-Wire MCP with writes enabled ([MCP Install Guide](https://docs.nuon.co/guides/agents/setup)), for example in Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "nuon": {
-      "command": "nuon",
-      "args": ["agents", "mcp", "--allow-writes"]
-    }
-  }
-}
-```
+Prefer to click through yourself? Start a [free trial](https://app.nuon.co/) and follow the [Quickstart](https://docs.nuon.co/get-started/quickstart).
 
 ## Fork It
 
@@ -32,6 +21,9 @@ For more examples, see our [kitchen-sink](https://github.com/nuonco/kitchen-sink
 ## What this template is
 
 This repo is a small **app template**: Whoami on Amazon EKS, with ACM, an ALB, and an EKS sandbox. The goal is a complete, readable config you can run end to end and simulate **install management** in Nuon.
+
+<details>
+<summary>What's in this config</summary>
 
 **[Sandbox](https://docs.nuon.co/concepts/sandboxes)** · [`sandbox.toml`](./sandbox.toml), [`sandbox.tfvars`](./sandbox.tfvars)  
 A sandbox is the shared infrastructure each install lands in — networking, permissions, and compute primitives such as a Kubernetes cluster.
@@ -56,3 +48,5 @@ When you ship your app template to customers, you create one install per custome
 
 **[App branches](https://docs.nuon.co/concepts/app-branches)** · [`branch.toml`](./branch.toml)  
 An app branch connects one git branch to your app template so a push rolls changes across your fleet through ordered install groups, with a plan and approval gate for each group.
+
+</details>

@@ -4,8 +4,8 @@
 name = "main"
 
 [public_repo]
-directory = "eks-simple"
-repo      = "nuonco/example-app-configs"
+directory = "."
+repo      = "nuonco/starter-aws-eks"
 branch    = "main"
 
 [[install_groups]]

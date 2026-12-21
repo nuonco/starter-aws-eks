@@ -7,8 +7,8 @@ storage_driver = "configmap"
 max_auto_retries = 5
 
 [public_repo]
-repo      = "nuonco/example-app-configs"
-directory = "eks-simple/src/components/whoami"
+repo      = "nuonco/starter-aws-eks"
+directory = "src/components/whoami"
 branch    = "main"
 
 [[values_file]]

@@ -10,7 +10,9 @@ You package your existing Terraform modules, Helm charts, Kubernetes manifests, 
 
 **This repo is set up to run agent-first.** If you choose that path, open it in your coding agent with [Nuon MCP](https://docs.nuon.co/guides/agents/setup) and follow [`AGENTS.md`](./AGENTS.md) — from sign up to first install.
 
-Prefer to click through yourself? Start a [free trial](https://app.nuon.co/) and follow the [Quickstart](https://docs.nuon.co/get-started/quickstart).
+You can also start a [free trial](https://app.nuon.co/) — the signup flow walks you through installing the CLI, creating your org, and deploying this app end to end.
+
+For other useful resources on getting started, check out our [docs](https://docs.nuon.co) and the [Quickstart](https://docs.nuon.co/get-started/quickstart).
 
 ## Fork It
 

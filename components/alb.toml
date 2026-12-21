@@ -9,8 +9,8 @@ toggleable        = true
 default_enabled   = true
 
 [public_repo]
-repo      = "nuonco/example-app-configs"
-directory = "eks-simple/src/components/alb"
+repo      = "nuonco/starter-aws-eks"
+directory = "src/components/alb"
 branch    = "main"
 
 [values]

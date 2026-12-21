@@ -23,9 +23,9 @@ maintenance_cluster_role_rules_override = [{
   "verbs"     = ["*"]
 }]
 
-min_size = 2
+min_size = 3
 max_size = 3
-desired_size = 2
+desired_size = 3
 
 
 {{ if gt (len .nuon.install_stack.outputs.break_glass_role_arns) 0 }}

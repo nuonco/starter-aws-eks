@@ -1,0 +1,24 @@
+#:schema https://api.nuon.co/v1/general/config-schema?type=install
+
+# install
+# Generated from the live install with `nuon installs generate-config`.
+# Docs: https://docs.nuon.co/config-ref/install
+
+name = "whoami-test"
+app_branch = "main"
+app_branch_group = "stage"
+
+[labels]
+env = "stage"
+
+[aws_account]
+region = "us-east-1"
+
+# input.group: dns
+[[inputs]]
+domain = "nuon.run"
+sub_domain = "whoami"
+
+[component_toggles]
+application_load_balancer = true
+telemetry_collector = false

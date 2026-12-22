@@ -36,7 +36,7 @@ Assume the human has **never heard of Nuon** before this conversation. They will
 
 You walk the human through setup until Nuon MCP works, then you drive the rest yourself via MCP. The MCP stdio proxy runs the CLI (`nuon agents mcp --allow-writes`). Never leave them hanging between steps.
 
-**Set expectations in your first message.** Plan on about an hour, mostly waiting. They are needed three times: sign up and log in, create one stack in the AWS console, and approve the cluster plan. AWS charges start with that stack and continue until the install is torn down.
+**Set expectations in your first message.** They are needed three times: sign up and log in, create one stack in the AWS console, and approve the cluster plan. In between, you will wait together while AWS creates the resources. The app runs in their own AWS account, so normal AWS usage applies while it is up, and you can help them remove it whenever they are done.
 
 ### Walk the human through setup
 
@@ -53,7 +53,7 @@ You own this conversation. For each step: ask → give exact instructions → co
 
 - Ask: do they have an AWS account ready to install into? If not, help until they do.
 - In one short line: later, when the install workflow waits on the **install stack**, they will open a **Quick launch** CloudFormation link in the AWS console and create that stack there — no separate Nuon cloud-connection / IAM setup in this playbook.
-- Say what it costs them before they agree: this creates billable resources (a VPC, an EKS cluster with 3 nodes, load balancers), and the runner's roles get admin access. Recommend a sandbox or test account.
+- Tell them what will be created in their account: a VPC, a small EKS cluster (3 nodes) and load balancers, with normal AWS usage costs while they are running. The runner's roles get admin access, so a sandbox or test account is a good fit.
 - Done when: they confirm an AWS account is ready. Then start step 3 immediately.
 
 **3. Install the CLI**
@@ -201,6 +201,7 @@ nuon api --raw -X GET /v1/workflows/<workflow-id>/steps/<step-id>/approvals/<app
 ```
 
 - The cluster plan needs their approval a few minutes after the AWS stack finishes, and nothing moves until they answer. Tell them that before they go to AWS so they do not walk away.
+- **Say what you are waiting on.** The longest waits are AWS creating resources, mainly the install stack, the EKS cluster and the load balancers. Before each one, tell them: “I’ll wait here while AWS provisions the cluster. This part usually takes a while on the AWS side, and I’ll tell you as soon as it’s ready.” While it runs, give short updates that name the AWS resource being created. If a step fails or is waiting on an approval, say that instead of blaming AWS.
 - When the workflow waits on the **install stack** (steps like **Generate install stack** / **Await install stack**): this is the main human-in-AWS moment. **You** give them the link — do not send them to cloud connections or IAM setup.
 
   **Give them the Quick launch link**
@@ -376,11 +377,11 @@ Close the tour here, or as soon as the human wants to stop. Do not keep proposin
 
 - **Recap in two sentences:** they went from no Nuon account to a live app in their own AWS account, and shipped a change to it with a git push. Name only the tools they used, and say what you skipped.
 - **Offer these two choices, in this order:**
-  1. **Tear it down.** Recommend this if they were just trying Nuon out. It stops the AWS charges and permanently removes the site and its cluster. Their Nuon app and fork stay, so they can install again later. Get a clear yes, run `nuon installs deprovision -i <install-id>`, and watch it finish. Only then walk them through deleting the CloudFormation stack in AWS, because the runner that does the teardown lives in that stack.
+  1. **Tear it down.** Recommend this if they were just trying Nuon out. It permanently removes the site and its cluster, so nothing keeps running in their AWS account. Their Nuon app and fork stay, so they can install again later. Get a clear yes, run `nuon installs deprovision -i <install-id>`, and watch it finish. Only then walk them through deleting the CloudFormation stack in AWS, because the runner that does the teardown lives in that stack.
   2. **Package their own app.** Ask what it runs on (Helm charts, Terraform or container images), then help them turn their fork into its template.
-- Do **not** suggest a production install or a second copy of this app. It is a demo, and another cluster only adds cost.
+- Do **not** suggest a production install or a second copy of this app. It is a demo, and one is enough.
 - **End with one question** that names both choices and their install by name.
-- If they leave without choosing, remind them that AWS charges continue until the install is torn down.
+- If they leave without choosing, mention that the app stays up in their AWS account, with normal AWS usage costs, and that you can take it down any time.
 - Done when: they have picked one, or said they are finished.
 
 ## Unstuck guide

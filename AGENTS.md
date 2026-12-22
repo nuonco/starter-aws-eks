@@ -47,50 +47,11 @@ You own this conversation. For each step: ask → give exact instructions → co
 - If yes: confirm they can log in, then go to step 2.
 - Done when: they can log in to the dashboard. Then start step 2 immediately.
 
-**2. AWS account (prefer a cloud connection)**
-
-This step can feel fiddly — **you drive it.** Do not hand them a template with blanks and walk away. Ask for each value, build the exact command, offer to show it before you run it, then stay with them through AWS apply and verify.
-
-Read for yourself when stuck: [Cloud connections](https://docs.nuon.co/guides/cloud-connections) (`https://docs.nuon.co/guides/cloud-connections.md` if you need the markdown page).
+**2. AWS account**
 
 - Ask: do they have an AWS account ready to install into? If not, help until they do.
-- In one short line: a **cloud connection** links their AWS account to their Nuon org so installs can use it for stacks — much easier than only copying a CloudFormation link later. **Strongly prefer** a verified AWS connection with preset `stacks`.
-- Ask how they want to set it up: **CLI (preferred)** or **UI**. You lead either path.
-
-**CLI path (you drive)**
-
-- If CLI/auth are not ready yet: confirm the AWS account, say you will finish the connection right after login/MCP, continue step 3, and **come back** before install create. Do not drop it.
-- When CLI + login work (now or after MCP): ask for the pieces one at a time — connection name, AWS account id, IAM role name or full role ARN, default region. Suggest sensible defaults when helpful (e.g. region they will install into; role name like `nuon-cloud-connection` if they do not have one yet).
-- **You** assemble the full command with their values filled in. Offer: “Here’s the exact command — want me to run it, or show it for you to paste?” Never leave `<placeholders>` for them to decode alone.
-
-```bash
-nuon cloud-connections create \
-  --name <connection-name> \
-  --platform aws \
-  --target-id <aws-account-id> \
-  --principal arn:aws:iam::<aws-account-id>:role/<role-name> \
-  --default-region <region> \
-  --preset stacks
-```
-
-- After create: walk them through **applying setup in AWS** (Run in your cloud — CLI / Terraform / CloudFormation from the output, or **Settings → Cloud connections → View setup runbook**). Give the next click/command from the create output; check in after each chunk. This is the human-in-AWS part — you still coach it.
-- Then **you** verify (or give the exact verify command with their connection id):
-
-```bash
-nuon cloud-connections verify <connection-id>
-```
-
-- Stay until status is `verified`. If verify fails, read the error, use the cloud connections doc, and keep fixing with them.
-
-**UI path (you still drive)**
-
-- Point them to **Settings → Cloud connections** and walk step by step. Invite screenshots; narrate each screen. Same end state: `verified` with preset `stacks`.
-
-**Fallback (only if they refuse or cannot connect)**
-
-- Customer-managed stacks: they can still use the CloudFormation link from the install stack step later. Mention only if needed. Still confirm they have an AWS account.
-
-- Done when: AWS account is ready **and** either (a) `stacks` connection is `verified`, (b) you will finish create+verify immediately after MCP, or (c) they explicitly chose the fallback. Then start step 3 immediately (or jump to connection create if CLI+auth already work).
+- In one short line: later, when the install workflow waits on the **install stack**, they will open a **Quick launch** CloudFormation link in the AWS console and create that stack there — no separate Nuon cloud-connection / IAM setup in this playbook.
+- Done when: they confirm an AWS account is ready. Then start step 3 immediately.
 
 **3. Install the CLI**
 
@@ -175,16 +136,7 @@ Docs: [CLI commands — Organizations](https://docs.nuon.co/cli-commands#organiz
 - Do not ask them to run `nuon orgs select` unless MCP cannot do it — and if so, give the exact command, confirm, continue.
 - Done when: calls are scoped to an org. Then start step 2 immediately.
 
-**2. Cloud connection (if not done yet)**
-
-Docs for you: [Cloud connections](https://docs.nuon.co/guides/cloud-connections)
-
-- If a verified AWS `stacks` connection already exists for the account they will install into, say so and go to step 3.
-- If not, and they did not explicitly choose the customer-managed fallback: same drive style as setup step 2 — ask for each value, build the exact create command, offer to show it before you run it via MCP/CLI, coach AWS apply, then you verify. Do not put the complexity on them.
-- Keep pushing this path: it makes install stacks much easier than relying only on the CloudFormation link from the stack step.
-- Done when: connection is `verified`, or they confirmed the fallback. Then start step 3 immediately.
-
-**3. Create the app**
+**2. Create the app**
 
 Docs: [App templates](https://docs.nuon.co/concepts/apps) · [CLI commands](https://docs.nuon.co/cli-commands)
 
@@ -195,9 +147,9 @@ nuon apps create --name starter-aws-eks
 ```
 
 - If the name is taken, ask whether to reuse the existing app or pick another name — then you do it.
-- Done when: the app exists and is the current app context. Then start step 4 immediately.
+- Done when: the app exists and is the current app context. Then start step 3 immediately.
 
-**4. Sync the app branch**
+**3. Sync the app branch**
 
 Docs: [Configure app branches](https://docs.nuon.co/guides/app-branches) · [App branches](https://docs.nuon.co/concepts/app-branches) · [branch.toml](https://docs.nuon.co/config-ref/branch)
 
@@ -211,9 +163,9 @@ nuon branches sync --file branch.toml
 
 - **You** watch the run until builds finish (for example `nuon branches runs --branch-id main` — use the branch name/id from sync). Keep the human updated on progress.
 - With no installs yet, the run stops after the build. If the run fails, read logs, fix what you can, retry — do not hand them a raw failure.
-- Done when: the branch has an active app config / builds completed. Do **not** create an install before this. Then start step 5 immediately.
+- Done when: the branch has an active app config / builds completed. Do **not** create an install before this. Then start step 4 immediately.
 
-**5. Create the install**
+**4. Create the install**
 
 Docs: [Installs](https://docs.nuon.co/concepts/installs) · [Quickstart — install](https://docs.nuon.co/get-started/quickstart#install-the-example-app-in-aws)
 
@@ -224,21 +176,37 @@ Docs: [Installs](https://docs.nuon.co/concepts/installs) · [Quickstart — inst
 nuon installs create --name <install-name> --region <region>
 ```
 
-- Prefer selecting their **verified** cloud connection for the install stack when the create flow allows it.
 - Pick the app branch from sync (`--app-branch-id` from `nuon branches list` if needed) — you resolve that.
-- Done when: the install exists and its provision workflow has started. Then start step 6 immediately.
+- Done when: the install exists and its provision workflow has started. Then start step 5 immediately.
 
-**6. Drive the install workflow**
+**5. Drive the install workflow**
 
 Docs: [Workflows](https://docs.nuon.co/concepts/workflows) · [Stacks](https://docs.nuon.co/concepts/stacks) · [Agents — Day 1](https://docs.nuon.co/guides/agents/overview#day-1-install-for-a-customer)
 
 - **You** watch the workflow until it finishes or needs a decision. Keep the human updated; do not go silent between polls.
 - At approvals: summarize the plan in plain language, ask approve / reject / approve-all, then **you** apply their choice via MCP.
 - If a step fails: **you** read logs first, explain briefly, then retry or skip when appropriate.
-- When the workflow waits on the install stack: walk them through stack setup in AWS with exact next actions, wait for them to confirm the stack exists, then **you** keep watching.
-- Done when: the workflow is terminal and the install is up. Then start step 7 immediately.
+- When the workflow waits on the **install stack** (steps like **Generate install stack** / **Await install stack**): this is the main human-in-AWS moment. **You** walk them through the dashboard — do not send them to cloud connections or IAM setup.
 
-**7. Confirm the install is ready**
+  **How they get the Quick launch link**
+
+  1. Open the Nuon dashboard → **Installs** → open **this** install.
+  2. Go to **Deployments** → open the provision (e.g. **View details** on **Provisioned install**).
+  3. Open the **Workflow** tab.
+  4. On **Generate install stack** or **Await install stack**, click **View details**.
+  5. In **Setup your install stack**, stay on the **CloudFormation** tab.
+  6. Under **Quick launch in AWS console**, have them open that link (or copy-paste it). It opens AWS CloudFormation with the template filled in — they create/run the stack in their account.
+  7. Tell them to finish create in AWS and come back when CloudFormation shows success — then **you** keep watching the Nuon workflow.
+
+  **MCP cannot see the AWS stack directly.** You do not get a live “stack is CREATE_COMPLETE” signal from AWS. Watch the Nuon workflow: when **Await install stack** (or the stack step) completes and the **next** step starts (e.g. **Runner healthy**), that usually means the stack is up. Tell the human that — “stack step finished / next step running, so the AWS stack looks done” — then keep driving. If they are still waiting in AWS and the Nuon step has not moved, stay with them and keep polling the workflow.
+
+  **What that stack creates (say this in one short line before they click)**
+
+  The CloudFormation stack stands up the install’s **VPC** (network for EKS) and the **Nuon runner** (compute that runs deploys in their account) — see `stack.toml` (`vpc_nested_template_url`, `runner_nested_template_url`). After that, Nuon continues sandbox + components.
+
+- Done when: the workflow is terminal and the install is up. Then start step 6 immediately.
+
+**6. Confirm the install is ready**
 
 Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Runners](https://docs.nuon.co/concepts/runners)
 

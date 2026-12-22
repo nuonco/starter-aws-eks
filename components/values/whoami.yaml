@@ -7,6 +7,7 @@ image:
 
 deployment:
   containerPort: 8000
+  replicas: 2
 
 service:
   port: 80

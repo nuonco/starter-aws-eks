@@ -11,7 +11,7 @@ type = "manual"
 name    = "alb-healthcheck"
 command = "./healthcheck.sh"
 
-[steps.public_repo]
+[steps.connected_repo]
 repo      = "nuonco/starter-aws-eks"
 directory = "src/actions/alb"
 branch    = "main"

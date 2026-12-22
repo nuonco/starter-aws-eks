@@ -8,7 +8,7 @@ max_auto_retries = 5
 toggleable        = true
 default_enabled   = true
 
-[public_repo]
+[connected_repo]
 repo      = "nuonco/starter-aws-eks"
 directory = "src/components/alb"
 branch    = "main"

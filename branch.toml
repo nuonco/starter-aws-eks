@@ -3,10 +3,10 @@
 
 name = "main"
 
-[public_repo]
+[connected_repo]
 directory = "."
 repo      = "nuonco/starter-aws-eks"
-branch    = "main"
+branch    = "nuon-connected-repo"
 
 [[install_groups]]
 name  = "stage"

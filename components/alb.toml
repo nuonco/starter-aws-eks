@@ -11,7 +11,7 @@ default_enabled   = true
 [connected_repo]
 repo      = "nuonco/starter-aws-eks"
 directory = "src/components/alb"
-branch    = "main"
+branch    = "nuon-connected-repo"
 
 [values]
 domain_certificate = "{{.nuon.components.certificate.outputs.public_domain_certificate_arn}}"

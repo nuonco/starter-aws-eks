@@ -9,7 +9,7 @@ max_auto_retries = 5
 [connected_repo]
 repo      = "nuonco/starter-aws-eks"
 directory = "src/components/whoami"
-branch    = "main"
+branch    = "nuon-connected-repo"
 
 [[values_file]]
 contents = "./values/whoami.yaml"

@@ -49,15 +49,13 @@ X-Forwarded-Proto: https
 
 ## About this App Config
 
-EKS sandbox plus these components:
+This app runs on an EKS sandbox with the components below, and the full source code for this app is [here](https://github.com/nuonco/starter-aws-eks).
 
 <nuon-group gap="8">
   <nuon-component-card name="certificate"></nuon-component-card>
   <nuon-component-card name="whoami"></nuon-component-card>
   <nuon-component-card name="application_load_balancer"></nuon-component-card>
 </nuon-group>
-
-Full source is [here](https://github.com/nuonco/starter-aws-eks).
 
 </nuon-tab>
 

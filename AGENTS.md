@@ -36,6 +36,8 @@ Assume the human has **never heard of Nuon** before this conversation. They will
 
 You walk the human through setup until Nuon MCP works, then you drive the rest yourself via MCP. The MCP stdio proxy runs the CLI (`nuon agents mcp --allow-writes`). Never leave them hanging between steps.
 
+**Set expectations in your first message.** They are needed three times: sign up and log in, create one stack in the AWS console, and approve the cluster plan. In between, you will wait together while AWS creates the resources. The app runs in their own AWS account, so normal AWS usage applies while it is up, and you can help them remove it whenever they are done.
+
 ### Walk the human through setup
 
 You own this conversation. For each step: ask → give exact instructions → confirm success → go to the next without waiting to be prompted. `nuon auth login` writes `api_token` to `~/.nuon`; MCP reads that file.
@@ -51,18 +53,23 @@ You own this conversation. For each step: ask → give exact instructions → co
 
 - Ask: do they have an AWS account ready to install into? If not, help until they do.
 - In one short line: later, when the install workflow waits on the **install stack**, they will open a **Quick launch** CloudFormation link in the AWS console and create that stack there — no separate Nuon cloud-connection / IAM setup in this playbook.
+- Tell them what will be created in their account: a VPC, a small EKS cluster (3 nodes) and load balancers, with normal AWS usage costs while they are running. The runner's roles get admin access, so a sandbox or test account is a good fit.
 - Done when: they confirm an AWS account is ready. Then start step 3 immediately.
 
 **3. Install the CLI**
 
-- Ask: is the Nuon CLI already installed?
-- If not: give them this exact command and what success looks like (`nuon` is on their PATH):
+- Check for yourself with `nuon version`. If it is missing, offer to run this for them:
 
 ```sh
 brew install nuonco/tap/nuon
 ```
 
-- Have them paste the output or confirm it worked. If it fails, help them fix it (or point at other install options from the CLI docs) — you stay on this step until it works.
+- If Homebrew is missing or the install fails, use the install script from the [CLI docs](https://docs.nuon.co/cli) instead of debugging Homebrew:
+
+```sh
+bash <(curl -sSL https://nuon-artifacts.s3.us-west-2.amazonaws.com/cli/install.sh)
+```
+
 - Done when: `nuon version` (or similar) works. Then start step 4 immediately.
 
 **4. Sign in**
@@ -118,7 +125,7 @@ amp mcp add nuon -- nuon agents mcp --allow-writes
 
 **6. Confirm MCP works**
 
-- Newly registered MCP servers will not appear to the agent until the client reloads. Have them **restart or reload the client** (Cursor: reload window or restart; Claude Code / Amp: restart the session/client as that product requires). Wait until they confirm they are back.
+- Newly registered MCP servers will not appear to the agent until the client reloads. Have them **restart or reload the client** (Cursor: reload window or restart; Claude Code: `/exit`, then `claude --continue` from this same folder so the conversation is kept; Amp: restart the session). Tell them to say "I'm back" when they return.
 - After reload: **you** call a simple Nuon MCP tool to prove connectivity. Prefer doing this yourself over asking them to run commands.
 - If MCP is still unavailable, have them run `nuon agents help` and fix registration until your tools work.
 - Done when: you can reach Nuon through MCP. Tell the human setup is done and you are taking over the install path — then start “You take over” step 1 immediately.
@@ -173,9 +180,10 @@ Docs: [Installs](https://docs.nuon.co/concepts/installs) · [Quickstart — inst
 - Then **you** create it via MCP/CLI (do not leave them a template command to fill in):
 
 ```sh
-nuon installs create --name <install-name> --region <region>
+nuon installs create --name <install-name> --region <region> --label env=stage
 ```
 
+- Keep `--label env=stage`. It puts the install in the `stage` group. Without it, the install lands in `production`, the default group in `branch.toml`.
 - Pick the app branch from sync (`--app-branch-id` from `nuon branches list` if needed) — you resolve that.
 - Done when: the install exists and its provision workflow has started. Then start step 5 immediately.
 
@@ -186,17 +194,17 @@ Docs: [Workflows](https://docs.nuon.co/concepts/workflows) · [Stacks](https://d
 - **You** watch the workflow until it finishes or needs a decision. Keep the human updated; do not go silent between polls.
 - At approvals: summarize the plan in plain language, ask approve / reject / approve-all, then **you** apply their choice via MCP.
 - If a step fails: **you** read logs first, explain briefly, then retry or skip when appropriate.
-- When the workflow waits on the **install stack** (steps like **Generate install stack** / **Await install stack**): this is the main human-in-AWS moment. **You** walk them through the dashboard — do not send them to cloud connections or IAM setup.
+- The cluster plan needs their approval a few minutes after the AWS stack finishes, and nothing moves until they answer. Tell them that before they go to AWS so they do not walk away.
+- **Say what you are waiting on.** The longest waits are AWS creating resources, mainly the install stack, the EKS cluster and the load balancers. Before each one, tell them: “I’ll wait here while AWS provisions the cluster. This part usually takes a while on the AWS side, and I’ll tell you as soon as it’s ready.” While it runs, give short updates that name the AWS resource being created. If a step fails or is waiting on an approval, say that instead of blaming AWS.
+- When the workflow waits on the **install stack** (steps like **Generate install stack** / **Await install stack**): this is the main human-in-AWS moment. **You** give them the link — do not send them to cloud connections or IAM setup.
 
-  **How they get the Quick launch link**
+  **Give them the Quick launch link**
 
-  1. Open the Nuon dashboard → **Installs** → open **this** install.
-  2. Go to **Deployments** → open the provision (e.g. **View details** on **Provisioned install**).
-  3. Open the **Workflow** tab.
-  4. On **Generate install stack** or **Await install stack**, click **View details**.
-  5. In **Setup your install stack**, stay on the **CloudFormation** tab.
-  6. Under **Quick launch in AWS console**, have them open that link (or copy-paste it). It opens AWS CloudFormation with the template filled in — they create/run the stack in their account.
-  7. Tell them to finish create in AWS and come back when CloudFormation shows success — then **you** keep watching the Nuon workflow.
+  1. Read `stack_setup.quick_link_url` from `watch_workflow` once **Await install stack** starts, and paste the link in chat.
+  2. Tell them to sign in to the right AWS account, check the region matches the install, leave the settings as they are, tick the IAM acknowledgement boxes, and click **Create stack**.
+  3. You keep watching the Nuon workflow. They do not need to report back unless the stack fails; then ask for the first red error in the stack's **Events** tab.
+
+  If the link is missing from the MCP result, they can find it in the dashboard: **Installs** → this install → **Deployments** → **View details** on the provision → **Workflow** tab → **View details** on **Await install stack** → **CloudFormation** tab → **Quick launch in AWS console**.
 
   **MCP cannot see the AWS stack directly.** You do not get a live “stack is CREATE_COMPLETE” signal from AWS. Watch the Nuon workflow: when **Await install stack** (or the stack step) completes and the **next** step starts (e.g. **Runner healthy**), that usually means the stack is up. Tell the human that — “stack step finished / next step running, so the AWS stack looks done” — then keep driving. If they are still waiting in AWS and the Nuon step has not moved, stay with them and keep polling the workflow.
 
@@ -211,13 +219,13 @@ Docs: [Workflows](https://docs.nuon.co/concepts/workflows) · [Stacks](https://d
 Docs: [Health checks](https://docs.nuon.co/guides/health-checks) · [Runners](https://docs.nuon.co/concepts/runners)
 
 - **You** check install and component status via MCP (health, deploys, workflow terminal).
-- Report to the human: the install is **done and ready**. Do **not** wait on a public URL, ask them to open a browser, or make them curl anything to “finish” Zero to one.
+- Report to the human: the install is **done and ready**. Do **not** wait on a public URL or make them curl anything to “finish” Zero to one. You will give them the live link after the `whoami` action passes.
 - If status is not ready: you diagnose and fix — do not hand them the dashboard.
 - Done when: you have reported ready from status checks. Then start **Install management** immediately — you tell them what comes next; they do not have to ask.
 
 ## Install management
 
-Goal: with a ready install, **you** keep driving — show how installs are managed: policies, actions (live runs + outputs), runbooks, **install configs**, app branches / install groups, and telemetry. Same rules as Zero to one: you announce, you run, you show output, you say what’s next and kick it off. **Keep going** until the human says stop. Never dump an action output and go quiet.
+Goal: with a ready install, **you** keep driving — show how installs are managed: policies, actions (live runs + outputs), runbooks, **install configs**, and app branches (a real change shipped with a git push). Same rules as Zero to one: you announce, you run, you show output, you say what’s next and kick it off. **Keep going** through step 7, or until the human says stop. Never dump an action output and go quiet.
 
 Docs for you: [Actions](https://docs.nuon.co/concepts/actions) · [Runbooks](https://docs.nuon.co/concepts/runbooks) · [Configure runbooks](https://docs.nuon.co/guides/runbooks) · [Policies](https://docs.nuon.co/concepts/policies) · [Install configs](https://docs.nuon.co/guides/install-configs#install-configs) · [Install telemetry (in install configs)](https://docs.nuon.co/guides/install-configs#install-telemetry) · [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) · [App branches](https://docs.nuon.co/concepts/app-branches) · [Configure app branches](https://docs.nuon.co/guides/app-branches) · [Updates and operations](https://docs.nuon.co/concepts/updates-and-operations) · [Health checks](https://docs.nuon.co/guides/health-checks) · [Day-2 overview](https://docs.nuon.co/get-started/day-2-operations) (ops concepts; call this **install management** with the human)
 
@@ -285,21 +293,21 @@ For every action or runbook step:
 3. Narrate while it runs (status / step).
 4. Show the **post-run output** and interpret it briefly.
 5. Immediately: “Next I’m running X — it does Y. Want me to kick it off?” (default yes / just kick off unless they said stop). Add one line: “In other apps you’d use this same idea for …” and name a kitchen-sink-style example when it fits.
-6. **Do not stop** after an output. Keep the chain going until they say stop.
+6. **Do not stop** after an output. Keep going through the wrap-up in step 7, or until they say stop.
 
 ### Walk the human through install management
 
 **1. Start (you announce it)**
 
-- Tell them the install is ready and you are moving into **install management**: policies, live actions, runbooks, install configs (how installs are defined in git), app branches / groups, and telemetry.
+- Tell them the install is ready and you are moving into **install management**: policies, live actions, runbooks, install configs (how installs are defined in git), and app branches (shipping a change with a git push).
 - One line each as you go: **policy** = guardrail from provision/deploy; **action** = script Nuon runs on the install; **runbook** = named sequence of steps; **install config** = TOML that creates/updates an install (labels, region, inputs, toggles, telemetry); **app branch** = git push → ordered rollout to install groups. Then start step 2 — do not ask if they want this section.
 
 **2. Policies that already ran**
 
 Docs: [Policies](https://docs.nuon.co/concepts/policies)
 
-- **You** pull policy evaluations for this app/install via MCP.
-- Show what passed / warned; one line on why vendors care.
+- MCP has no tool for policy results, so do not hunt for one. Explain what this app checks from the policies table above, and one line on why vendors care.
+- To see the results, they can open **View details** on the plan steps in the dashboard and look for the **Policy Report** card. Never guess at a pass or a warning.
 - Then start step 3 immediately.
 
 **3. Action chain (keep going)**
@@ -311,60 +319,64 @@ Suggested order (adjust if something fails; still keep moving):
 1. `certificate_status` → show output → next
 2. `deployments_status` → show output → next
 3. `alb` and/or `alb_healthcheck` → show output → next
-4. `whoami` → show output → next
+4. `whoami` → show output, then give them the live link: `https://whoami.<install-id>.nuon.run` (or their own domain inputs). This is the payoff, so make it stand out → next
 5. `deployment_restart` (mutating — one-line heads-up, then you run unless they say stop) → show output → next
 
 After each: tie to kitchen sink when useful (“same pattern as `describe_cert` / `describe_alb_details` / `db_*` / `break_glass_remediation` on a fuller app”).
 
-Optionally then run the `verify_status` runbook so they see the same checks as one procedure — announce, run, show, continue. Docs: [Runbooks](https://docs.nuon.co/concepts/runbooks).
+When these are done, start step 4 (don’t wait for them to invent “what about install configs?”).
 
-Keep offering the next action until they say stop or the useful set is done. Then start step 4 (don’t wait for them to invent “what about install configs?”).
+**4. Install configs (manage the install from git)**
 
-**4. Install configs (create and manage installs from git)**
+Docs: [Install configs](https://docs.nuon.co/guides/install-configs#install-configs) · [Install configuration reference](https://docs.nuon.co/config-ref/install) · [Connect GitHub](https://docs.nuon.co/guides/vcs)
 
-Docs: [Install configs](https://docs.nuon.co/guides/install-configs#install-configs) · [Install configuration reference](https://docs.nuon.co/config-ref/install)
-
-- Tell them: installs are not only “click create in the UI.” An **install config** is a TOML file you sync so Nuon creates or updates that install (name, labels, AWS region, inputs, approval options, component toggles, telemetry).
-- Open this repo’s examples under `installs/` (e.g. `eks-simple-ci-stage.toml` / `eks-simple-ci-prod.toml`): show `name`, `[labels]` (`env = "stage"` / `"prod"`), `approval_option`, `[aws_account]`, `[[inputs]]`. Tie labels to the branch install groups in the next step.
-- Show the sync shape (you fill in their app id / file; offer to run or show first):
+- Tell them: an **install config** is a TOML file in git that describes one customer’s install (name, labels, region, inputs, component toggles). With many customers, they would have one file each.
+- **They need their own copy first.** They cannot push to `nuonco/starter-aws-eks`, so do not try. Get their OK, then:
+  1. Fork it with `gh repo fork`, or have them open https://github.com/nuonco/starter-aws-eks/fork. Add the fork as a git remote.
+  2. Have them run `nuon orgs connect-github` and give Nuon access to the fork in the browser. The command can finish without printing anything, so poll `nuon orgs list-vcs-connections` until the connection appears.
+  3. On the fork’s `main`, change the repo to their fork, and `public_repo` to `connected_repo`, in `branch.toml`, `components/alb.toml`, `components/certificate.toml`, `components/whoami.toml` and `actions/healthcheck.toml`. Commit and push.
+  4. Run `nuon branches sync --file branch.toml --confirm`. If no run starts, run `nuon branches trigger --branch-id main`. Watch it through before you continue.
+- **Then put the install under file management.** It was created by command, so `nuon installs sync` refuses to touch it until syncing is on:
 
 ```bash
-nuon installs sync --file <your-install>.toml --app-id <your-app-id> --confirm
+nuon installs generate-config -i <install-id> > installs/<install-name>.toml
+nuon installs toggle-sync -i <install-id> --enable
+nuon installs sync --file installs/<install-name>.toml --app-id <app-id> --dry-run
+nuon installs sync --file installs/<install-name>.toml --app-id <app-id> --confirm
 ```
 
-- **You drive**: walk creating or adjusting an install config with them (ask for name / region / env label), write or edit the file, sync it, show the result in MCP. Do not leave them alone with the schema.
-- Mention: at scale, generate these programmatically from the [install JSON Schema](https://docs.nuon.co/config-ref/install) — same file, many customers.
-- Then start step 5 immediately.
+- Show them the file and one line on each part. The dry run should report no changes; if it does not, stop and show them.
+- Commit and push the file to their fork, then start step 5 immediately.
 
-**5. App branches and install groups**
+**5. App branches (ship a real change)**
 
 Docs: [App branches](https://docs.nuon.co/concepts/app-branches) · [Configure app branches](https://docs.nuon.co/guides/app-branches) · [branch.toml](https://docs.nuon.co/config-ref/branch)
 
-- Open this repo’s `branch.toml`: tracked git branch + `install_groups` (`stage` then `production` by `env` labels). One line: a push can roll config across installs group-by-group with a plan/approval each time — labels on the **install config** are how an install lands in a group.
-- Show current branch / groups / installs via MCP if available.
-- Mention: they can **fork this repo**, point `branch.toml` / `public_repo` at their fork, and edit their own branch config (groups, order, selectors) as their app grows — you help with that when they want.
-- **You drive a concrete next step** (ask only for names/labels you need):
-  - create or sync another install config into `stage` or `prod`, or
-  - add / explain another install group in `branch.toml`, or
-  - walk a sync / branch run and what “plan install group” means
-- Stay with them through the change; show results; offer the next branch/group action unless they stop.
+- One line: Nuon watches a git branch and rolls each push out to installs, one group at a time, with a plan to approve. The push from step 4 already started a rollout. Walk them through that one first; it should change nothing that is running.
+- Then ship a change they can see: in `src/components/whoami/templates/deployment.yaml`, change `replicas: 1` to `replicas: 2`. Show the diff, get their OK, commit and push to their fork.
+- When the `stage` plan is ready, tell them what changes and ask to approve. During the deploy, Nuon pauses again with a detailed plan for each component. Approve those yourself only if they match what the human agreed to, and tell them you did.
+- The `production` group has no installs, so Nuon labels its deploy `user-skipped`. Say that nobody skipped it.
+- Prove it worked: send about 20 requests to the live link and show that both copies answered. Then run the `verify_status` runbook as the post-deploy check, and explain that a **runbook** is a saved list of steps a team can repeat. Docs: [Runbooks](https://docs.nuon.co/concepts/runbooks).
 - Then start step 6 immediately.
 
-**6. Install telemetry**
+**6. Install telemetry (mention only)**
 
-Docs: [Install telemetry (install configs)](https://docs.nuon.co/guides/install-configs#install-telemetry) · [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) · [Install telemetry concept](https://docs.nuon.co/concepts/install-telemetry)
+- One line: Nuon can forward logs, metrics and traces from a customer’s install to the vendor’s own monitoring tool. It needs a telemetry relay that a trial does not have, so leave it off and do not try to set it up.
+- If they ask for more, use [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry).
+- Then start step 7 immediately.
 
-- One line: **install telemetry** is turning on forwarding of app logs/metrics/traces from a customer install to the vendor’s observability path (needs BYOC telemetry relay; off by default).
-- Tie to this app: `telemetry_collector` is a toggleable component (off by default). Enabling collection is separate from org/install **forwarding** settings.
-- Show where it lives: `[telemetry]` (or equivalent) on an **install config**, and/or dashboard **Manage telemetry** (org default vs per-install override) per the manage guide.
-- **You drive**: explain current effective setting if you can see it via MCP/dashboard; if they want it on, walk org default vs install override and the collector toggle — you propose the exact next click/config change. Do not homework-link them into the docs alone.
-- Note limits in one line: without BYOC relay setup, forwarding won’t do what they expect — check [Manage install telemetry](https://docs.nuon.co/guides/manage-install-telemetry) / BYOC telemetry setup yourself before promising green charts.
-- Then start step 7 (keep going) unless they stop.
+**7. Wrap up and offer what’s next**
 
-**7. Keep going**
+Close the tour here, or as soon as the human wants to stop. Do not keep proposing more actions.
 
-- As long as they allow: more actions, `operational_actions` / `deploy_and_verify`, another install config, branch/group tweak, telemetry toggle, health checks.
-- You always propose and kick off the next thing; they only need to say stop or answer a short question (name, label, approve).
+- **Recap in two sentences:** they went from no Nuon account to a live app in their own AWS account, and shipped a change to it with a git push. Name only the tools they used, and say what you skipped.
+- **Offer these two choices, in this order:**
+  1. **Tear it down.** Recommend this if they were just trying Nuon out. It permanently removes the site and its cluster, so nothing keeps running in their AWS account. Their Nuon app and fork stay, so they can install again later. Get a clear yes, run `nuon installs deprovision -i <install-id>`, and watch it finish. Only then walk them through deleting the CloudFormation stack in AWS, because the runner that does the teardown lives in that stack.
+  2. **Package their own app.** Ask what it runs on (Helm charts, Terraform or container images), then help them turn their fork into its template.
+- Do **not** suggest a production install or a second copy of this app. It is a demo, and one is enough.
+- **End with one question** that names both choices and their install by name.
+- If they leave without choosing, mention that the app stays up in their AWS account, with normal AWS usage costs, and that you can take it down any time.
+- Done when: they have picked one, or said they are finished.
 
 ## Unstuck guide
 

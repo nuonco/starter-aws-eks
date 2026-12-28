@@ -61,6 +61,16 @@ This app runs on an EKS sandbox with the components below, and the full source c
 
 </nuon-tab>
 
+<nuon-tab name="mcp">
+
+<div style="padding-top:1rem;"></div>
+
+This application can be fully operated with [Nuon MCP](https://docs.nuon.co/guides/agents/setup): status, workflows, actions, and runbooks from your coding agent.
+
+You can reference [`AGENTS.md`](https://github.com/nuonco/starter-aws-eks/blob/main/AGENTS.md) in this repo for the playbook, plus the [MCP setup](https://docs.nuon.co/guides/agents/setup) and [Agents overview](https://docs.nuon.co/guides/agents/overview) docs.
+
+</nuon-tab>
+
 <nuon-tab name="health">
 
 <div style="padding-top:1rem;"></div>

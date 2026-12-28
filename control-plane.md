@@ -45,9 +45,11 @@ X-Forwarded-Port: 443
 X-Forwarded-Proto: https
 ```
 
+</nuon-tab>
 
+<nuon-tab name="about">
 
-## About this App Config
+<div style="padding-top:1rem;"></div>
 
 This app runs on an EKS sandbox with the components below, and the full source code for this app is [here](https://github.com/nuonco/starter-aws-eks).
 

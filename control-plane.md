@@ -51,8 +51,6 @@ X-Forwarded-Proto: https
 
 This is a sample App Config that provisions an AWS EKS sandbox and deploys Whoami behind ACM and an Application Load Balancer (`certificate`, `whoami`, and `application_load_balancer` components). The full source code can be referenced [here](https://github.com/nuonco/starter-aws-eks).
 
-On average, this app takes around ~45 minutes to install. Running cost is dominated by the EKS cluster (more than a single-EC2 demo).
-
 </nuon-tab>
 
 <nuon-tab name="health">

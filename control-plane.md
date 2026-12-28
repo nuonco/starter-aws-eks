@@ -6,7 +6,7 @@
 {{ $subDomain := dig "sub_domain" "whoami" .nuon.inputs.inputs }}
 {{ $publicDomain := dig "name" "" .nuon.install.sandbox.outputs.nuon_dns.public_domain }}
 
-A simple Whoami HTTP service on Amazon EKS, with ACM, an ALB, and an EKS sandbox — a small app template you can run end to end and use to explore install management in Nuon.
+A simple Whoami HTTP service on Amazon EKS, with ACM, an ALB, and an EKS sandbox. A small app template you can run end to end.
 
 {{ if $publicDomain }}Your whoami instance: [https://{{ $subDomain }}.{{ $publicDomain }}](https://{{ $subDomain }}.{{ $publicDomain }}){{ else }}Deploying...{{ end }}
 
@@ -49,7 +49,7 @@ X-Forwarded-Proto: https
 
 ## About this App Config
 
-This is a sample App Config that provisions an AWS EKS sandbox and deploys Whoami behind ACM and an Application Load Balancer (`certificate`, `whoami`, and `application_load_balancer` components). The full source code can be referenced [here](https://github.com/nuonco/starter-aws-eks).
+This App Config uses an EKS sandbox and three components: `certificate` (Terraform / ACM), `whoami` (Helm), and `application_load_balancer` (Helm). Full source is [here](https://github.com/nuonco/starter-aws-eks).
 
 </nuon-tab>
 

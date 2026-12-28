@@ -51,7 +51,9 @@ X-Forwarded-Proto: https
 
 <div style="padding-top:1rem;"></div>
 
-This app runs on an EKS sandbox with the components below, and the full source code for this app is [here](https://github.com/nuonco/starter-aws-eks).
+## What's in this app
+
+This app runs on an EKS sandbox with the components below. The full source code for this app is [here](https://github.com/nuonco/starter-aws-eks).
 
 <nuon-group gap="8">
   <nuon-component-card name="certificate"></nuon-component-card>
@@ -59,15 +61,15 @@ This app runs on an EKS sandbox with the components below, and the full source c
   <nuon-component-card name="application_load_balancer"></nuon-component-card>
 </nuon-group>
 
-</nuon-tab>
+## Operate with MCP
 
-<nuon-tab name="mcp">
+This application can be fully operated with [Nuon MCP](https://docs.nuon.co/guides/agents/setup). From your coding agent you can check status, watch workflows, and run actions and runbooks against this install.
 
-<div style="padding-top:1rem;"></div>
+Useful links:
 
-This application can be fully operated with [Nuon MCP](https://docs.nuon.co/guides/agents/setup): status, workflows, actions, and runbooks from your coding agent.
-
-You can reference [`AGENTS.md`](https://github.com/nuonco/starter-aws-eks/blob/main/AGENTS.md) in this repo for the playbook, plus the [MCP setup](https://docs.nuon.co/guides/agents/setup) and [Agents overview](https://docs.nuon.co/guides/agents/overview) docs.
+- [`AGENTS.md`](https://github.com/nuonco/starter-aws-eks/blob/main/AGENTS.md) — playbook for this repo
+- [MCP setup](https://docs.nuon.co/guides/agents/setup) — wire Nuon MCP into your agent
+- [Agents overview](https://docs.nuon.co/guides/agents/overview) — how agents work with Nuon
 
 </nuon-tab>
 

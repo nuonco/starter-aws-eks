@@ -49,7 +49,15 @@ X-Forwarded-Proto: https
 
 ## About this App Config
 
-This App Config uses an EKS sandbox and three components: `certificate` (Terraform / ACM), `whoami` (Helm), and `application_load_balancer` (Helm). Full source is [here](https://github.com/nuonco/starter-aws-eks).
+EKS sandbox plus these components:
+
+<nuon-group gap="8">
+  <nuon-component-card name="certificate"></nuon-component-card>
+  <nuon-component-card name="whoami"></nuon-component-card>
+  <nuon-component-card name="application_load_balancer"></nuon-component-card>
+</nuon-group>
+
+Full source is [here](https://github.com/nuonco/starter-aws-eks).
 
 </nuon-tab>
 
